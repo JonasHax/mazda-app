@@ -5,7 +5,7 @@ const path = require('path');
 
 const PORT = 8123;
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
-const FOLDERS = ['app', 'simulator'];
+const FOLDERS = ['app', 'simulator', 'cartest'];
 
 http.createServer((req, res) => {
   const url = path.posix.normalize(req.url.split('?')[0]);

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazda biltest</title>
+<style>
+/* One self-contained file, ES5 only, so the car's old browser can run it. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #17181a; color: #f4f2ee; font: 20px/1.3 Arial, sans-serif; }
+#wrap { padding: 10px 14px 40px; }
+h1 { font-size: 26px; margin-bottom: 4px; }
+#sub { color: #b4b5b8; font-size: 16px; margin-bottom: 10px; }
+.row { position: relative; padding: 9px 44px 9px 10px; margin-bottom: 4px; background: #282a2d; border-radius: 8px; min-height: 42px; }
+.row b { display: block; font-size: 15px; color: #b4b5b8; text-transform: uppercase; letter-spacing: 1px; }
+.row span { display: block; font-size: 21px; word-break: break-word; }
+.mark { position: absolute; right: 10px; top: 9px; width: 30px; height: 30px; border-radius: 15px; text-align: center; line-height: 30px; font-size: 20px; font-weight: bold; background: #43464a; }
+.ok .mark { background: #2e7d32; }
+.bad .mark { background: #c62828; }
+.warn .mark { background: #b26a00; }
+#fps { font-size: 21px; }
+#box { position: fixed; right: 8px; bottom: 8px; width: 60px; height: 60px; background: #e5383b; border-radius: 10px; }
+button { font: inherit; font-size: 19px; padding: 10px 18px; margin: 6px 6px 0 0; background: #0a4c93; color: #fff; border: 0; border-radius: 8px; }
+#note { margin-top: 10px; font-size: 15px; color: #b4b5b8; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Mazda biltest</h1>
+  <div id="sub">Tag et billede af hver side. Tryk Internet og GPS for at teste dem.</div>
+  <div id="list"></div>
+  <div>
+    <button id="btn-net" type="button">Test internet</button>
+    <button id="btn-gps" type="button">Test GPS</button>
+    <button id="btn-full" type="button">Fuld skærm</button>
+  </div>
+  <div id="note">Den røde firkant nede til højre bevæger sig, hvis skærmen tegner jævnt.</div>
+</div>
+<div id="box"></div>
+<script>
+(function () {
+  var list = document.getElementById('list'), rows = {};
+  function set(id, label, value, state) {
+    var r = rows[id];
+    if (!r) {
+      r = rows[id] = document.createElement('div');
+      r.innerHTML = '<b></b><span></span><div class="mark"></div>';
+      list.appendChild(r);
+    }
+    r.className = 'row' + (state ? ' ' + state : '');
+    r.childNodes[0].textContent = label;
+    r.childNodes[1].textContent = value;
+    r.childNodes[2].textContent = state === 'ok' ? '\u2713' : state === 'bad' ? '\u2717' : state === 'warn' ? '!' : '\u2026';
+  }
+
+  // --- Browser and engine ---
+  set('ua', 'Browser', navigator.userAgent, '');
+  var m = navigator.userAgent.match(/(Opera|OPR|Presto|Chrome|AppleWebKit|Gecko)\/?\s*([\d.]+)/);
+  set('engine', 'Motor', m ? m[1] + ' ' + m[2] : 'ukendt', m ? 'ok' : 'warn');
+
+  // --- Screen ---
+  var sw = window.innerWidth, sh = window.innerHeight;
+  set('screen', 'Skaerm (CSS-pixels)', sw + ' x ' + sh + '  (device ' + (screen.width) + ' x ' + (screen.height) + ', ratio ' + (window.devicePixelRatio || 1) + ')',
+    sw >= 760 && sw <= 820 ? 'ok' : 'warn');
+
+  // --- Feature support ---
+  function has(name, test) {
+    var ok;
+    try { ok = !!test(); } catch (e) { ok = false; }
+    set('f_' + name, name, ok ? 'ja' : 'nej', ok ? 'ok' : 'bad');
+    return ok;
+  }
+  has('Canvas 2D', function () { return document.createElement('canvas').getContext('2d'); });
+  has('SVG', function () { return !!document.createElementNS && !!document.createElementNS('http://www.w3.org/2000/svg', 'svg').createSVGRect; });
+  has('localStorage', function () { localStorage.setItem('t', '1'); localStorage.removeItem('t'); return true; });
+  has('JSON', function () { return window.JSON && JSON.parse('{"a":1}').a === 1; });
+  has('XMLHttpRequest', function () { return !!window.XMLHttpRequest; });
+  var es6 = has('Moderne JS (ES6)', function () { /* jshint ignore:start */ eval('let x=(a)=>a*2'); return true; /* jshint ignore:end */ });
+  set('note_es6', 'Bemaerk', es6 ? 'Browseren kan moderne JS.' : 'Appen bruger kun gammel JS (ES5), saa det er ok.', es6 ? 'ok' : 'warn');
+  has('Touch', function () { return 'ontouchstart' in window || navigator.maxTouchPoints > 0; });
+  has('WebSocket', function () { return !!window.WebSocket; });
+
+  // --- Rendering speed ---
+  var box = document.getElementById('box'), frames = 0, t0 = 0, x = 0, dir = 1,
+      raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (f) { setTimeout(f, 16); };
+  set('fps', 'Billeder pr. sekund', 'maaler ...', '');
+  function tick(now) {
+    now = now || +new Date();
+    if (!t0) t0 = now;
+    frames++;
+    x += dir * 4; if (x > 46 || x < 0) dir = -dir;
+    box.style.right = (8 + x) + 'px';
+    if (now - t0 >= 1000) {
+      var fps = Math.round(frames * 1000 / (now - t0));
+      set('fps', 'Billeder pr. sekund', fps + ' fps', fps >= 30 ? 'ok' : fps >= 15 ? 'warn' : 'bad');
+      frames = 0; t0 = now;
+    }
+    raf(tick);
+  }
+  raf(tick);
+
+  // --- Internet ---
+  function img(id, label, url, timeout) {
+    set(id, label, 'tester ...', '');
+    var done = false, pic = new Image(), timer = setTimeout(function () { if (!done) { done = true; set(id, label, 'timeout / ingen forbindelse', 'bad'); } }, timeout || 8000);
+    pic.onload = function () { if (!done) { done = true; clearTimeout(timer); set(id, label, 'naaet', 'ok'); } };
+    pic.onerror = function () { if (!done) { done = true; clearTimeout(timer); set(id, label, 'kunne ikke hentes', 'bad'); } };
+    pic.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + (+new Date());
+  }
+  function api(id, label, url, show) {
+    set(id, label, 'tester ...', '');
+    var xhr = new XMLHttpRequest();
+    try { xhr.open('GET', url); } catch (e) { set(id, label, 'kunne ikke starte', 'bad'); return; }
+    xhr.timeout = 10000;
+    xhr.onload = function () {
+      var extra = '';
+      if (show) { try { extra = ' - ' + show(JSON.parse(xhr.responseText)); } catch (e) { extra = ''; } }
+      set(id, label, 'svar ' + xhr.status + extra, xhr.status >= 200 && xhr.status < 400 ? 'ok' : 'warn');
+    };
+    xhr.onerror = function () { set(id, label, 'ingen forbindelse (eller blokeret)', 'bad'); };
+    xhr.ontimeout = function () { set(id, label, 'timeout', 'bad'); };
+    try { xhr.send(); } catch (e) { set(id, label, 'fejl ved send', 'bad'); }
+  }
+  function testNet() {
+    img('n_tile', 'Kort (openstreetmap.org)', 'https://tile.openstreetmap.org/13/4383/2562.png');
+    api('n_route', 'Ruter (OSRM)', 'https://router.project-osrm.org/route/v1/driving/12.57,55.68;12.65,55.63?overview=false', function (j) { return j.code; });
+    api('n_search', 'Soegning (Nominatim)', 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=Odense', function (j) { return j.length + ' hit'; });
+    api('n_weather', 'Vejr (Open-Meteo)', 'https://api.open-meteo.com/v1/forecast?latitude=55.68&longitude=12.57&current=temperature_2m', function (j) { return j.current.temperature_2m + ' grader'; });
+    img('n_spotify', 'Spotify naaelig', 'https://open.spotify.com/favicon.ico');
+  }
+  document.getElementById('btn-net').onclick = testNet;
+
+  // --- GPS (W3C; the car may not expose it to the browser) ---
+  document.getElementById('btn-gps').onclick = function () {
+    if (!navigator.geolocation) { set('gps', 'GPS (browser)', 'ikke tilgaengelig i browseren', 'warn'); return; }
+    set('gps', 'GPS (browser)', 'spoerger ...', '');
+    navigator.geolocation.getCurrentPosition(
+      function (p) { set('gps', 'GPS (browser)', p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4) + '  (+/- ' + Math.round(p.coords.accuracy) + ' m)', 'ok'); },
+      function (e) { set('gps', 'GPS (browser)', 'fejl: ' + (e.message || e.code) + ' - laeses nok via systemet i stedet', 'warn'); },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  };
+
+  document.getElementById('btn-full').onclick = function () {
+    var el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
+    if (fn) try { fn.call(el); } catch (e) {}
+  };
+
+  // Run the internet test once on load too.
+  testNet();
+})();
+</script>
+</body>
+</html>

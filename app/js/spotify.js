@@ -144,8 +144,34 @@ var Spotify = (function () {
     var now = !t.liked; t.liked = now; liked[t.id] = now;
     act(api('/me/tracks?ids=' + t.id, { method: now ? 'PUT' : 'DELETE' }));
   }
-  function playContext(uri, offset) { act(api('/me/player/play', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context_uri: uri, offset: { position: offset || 0 } }) })); }
-  function playTracks(uris, offset) { act(api('/me/player/play', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uris: uris.slice(0, 50), offset: { position: offset || 0 } }) })); }
+  // Playback happens on a Spotify "device" (a running Spotify app). This app is the remote.
+  var prefDev = (function () { try { return localStorage.getItem('spotify.dev') || null; } catch (e) { return null; } })();
+  function devices(cb) {
+    api('/me/player/devices').then(function (r) {
+      cb(((r && r.devices) || []).map(function (d) { return { id: d.id, name: d.name, type: d.type, active: !!d.is_active }; }));
+    }, function () { cb([]); });
+  }
+  // Where to play: the device the user pinned (if it's online), else the active one, else the only one.
+  function pickDevice(cb) {
+    api('/me/player/devices').then(function (r) {
+      var ds = (r && r.devices) || [];
+      var pref = prefDev && ds.filter(function (d) { return d.id === prefDev; })[0];
+      var active = ds.filter(function (d) { return d.is_active; })[0];
+      cb((pref || active || (ds.length === 1 ? ds[0] : null)) || null);
+    }, function () { cb(null); });
+  }
+  function setPref(id) {
+    prefDev = id; try { localStorage.setItem('spotify.dev', id); } catch (e) {}
+    act(api('/me/player', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_ids: [id], play: false }) }));
+  }
+  function playOnDevice(body) {
+    pickDevice(function (id) {
+      if (!id) { onmessage('Åbn Spotify-appen på tabletten, så kan du styre den herfra'); return; }
+      act(api('/me/player/play?device_id=' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+    });
+  }
+  function playContext(uri, offset) { playOnDevice({ context_uri: uri, offset: { position: offset || 0 } }); }
+  function playTracks(uris, offset) { playOnDevice({ uris: uris.slice(0, 50), offset: { position: offset || 0 } }); }
 
   // ---- library loaders (callback style, to match the rest of the app) ----
   function playlists(cb) {
@@ -201,6 +227,7 @@ var Spotify = (function () {
     state: state,
     toggle: toggle, next: next, prev: prev, shuffle: shuffle, toggleLike: toggleLike,
     playContext: playContext, playTracks: playTracks,
+    devices: devices, setPref: setPref, preferred: function () { return prefDev; },
     playlists: playlists, playlistTracks: playlistTracks, liked: likedTracks, recent: recentTracks, queue: queue, search: search
   };
 })();

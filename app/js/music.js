@@ -37,7 +37,7 @@ var Music = (function () {
     if (from && from.id !== undefined) recent = [from.id].concat(recent.filter(function (r) { return r !== from.id; })).slice(0, 4);
   }
 
-  var EMPTY = { id: '_none', title: 'Ingen afspilning', artist: 'Åbn Spotify og start en sang', length: 1, liked: false, art: null };
+  var EMPTY = { id: '_none', title: 'Ingen afspilning', artist: 'Tryk på en playliste for at starte', length: 1, liked: false, art: null };
   var WAIT = { id: '_wait', title: 'Spotify', artist: 'Forbinder…', length: 1, liked: false, art: null };
 
   // ---- cover art: real album image when available, else coloured arcs ----
@@ -65,7 +65,7 @@ var Music = (function () {
     recent: function () { return onSpot() ? spotRecent : recent.map(function (i) { return playlists[i]; }); },
 
     // Async loaders.
-    playlists: function (cb) { if (onSpot()) Spotify.playlists(function (ps) { spotRecent = ps.slice(0, 6); cb(ps); }); else cb(playlists); },
+    playlists: function (cb) { if (onSpot()) Spotify.playlists(function (ps) { spotRecent = ps.slice(0, 4); cb(ps); }); else cb(playlists); },
     liked: function (cb) { if (onSpot()) Spotify.liked(cb); else cb(T.filter(function (t) { return t.liked; })); },
     queue: function (cb) { if (onSpot()) Spotify.queue(cb); else { var n = queue; cb({ tracks: n, source: source || { name: 'Kø' } }); } },
     tracksOf: function (p, cb) { if (onSpot()) Spotify.playlistTracks(p, cb); else cb(p.tracks); },

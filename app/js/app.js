@@ -329,10 +329,24 @@ var App = (function () {
   }
 
   // ---- Spotify login/logout ----
+  function deviceRow(d) {
+    var pinned = Spotify.preferred() === d.id;
+    return { title: d.name + (d.active ? ' • spiller nu' : ''), side: pinned ? 'Valgt' : 'Vælg',
+      color: pinned ? '#1db954' : null,
+      action: function () { Spotify.setPref(d.id); toast('Musik afspilles på ' + d.name); back(); } };
+  }
   function spotifyTap() {
     if (typeof Spotify === 'undefined' || !Spotify.configured()) return toast('Spotify er ikke sat op');
-    if (Spotify.connected()) ask('Log ud af Spotify?', 'Log ud', 'Behold', function () { Spotify.logout(); location.reload(); });
-    else Spotify.login();
+    if (!Spotify.connected()) return Spotify.login();
+    // Connected: let the user choose which device plays (e.g. the tablet), and log out.
+    openList('Afspil på', function (done) {
+      Spotify.devices(function (ds) {
+        var rows = ds.map(deviceRow);
+        if (!rows.length) rows.push({ title: 'Ingen enheder fundet', side: 'Åbn Spotify-appen', action: function () {} });
+        rows.push({ title: 'Log ud af Spotify', color: '#e5383b', action: function () { ask('Log ud af Spotify?', 'Log ud', 'Behold', function () { Spotify.logout(); location.reload(); }); } });
+        done(rows);
+      });
+    });
   }
 
   // ---- input ----

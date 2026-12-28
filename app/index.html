@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Mazda app</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="bar">
+  <div id="bar-home"><svg viewBox="0 0 48 48"><path d="M6 24L24 8l18 16h-5v16H28V29h-8v11h-9V24z"/></svg><span id="bar-title"></span></div>
+  <span id="bar-turn"></span>
+  <span id="bar-right"><span id="bar-net"></span><span id="bar-temp"></span><span id="bar-clock"></span></span>
+</div>
+
+<div class="page" id="page-home">
+  <div class="tile item" id="tile-map" data-do="mapTile">
+    <canvas id="home-map" width="484" height="404"></canvas>
+    <div id="home-attribution">© OpenStreetMap contributors</div>
+    <div class="tile-foot"><b id="home-map-title"></b><span id="home-map-sub"></span></div>
+  </div>
+  <div class="tile item" id="tile-music" data-do="go:music">
+    <canvas id="home-cover" width="104" height="104"></canvas>
+    <b id="home-track"></b><span id="home-artist"></span>
+  </div>
+  <div class="item" id="home-play" data-do="music:toggle"></div>
+  <div class="tile item" id="tile-car" data-do="go:car">
+    <span id="home-where"></span>
+    <div id="home-weather"></div><b id="home-temp"></b>
+    <span id="home-advice"></span>
+  </div>
+</div>
+
+<div class="page" id="page-map">
+  <canvas id="map" width="800" height="430"></canvas>
+  <div id="turn">
+    <div id="turn-icon"></div>
+    <div id="turn-text"><b id="turn-dist"></b><span id="turn-what"></span><span id="turn-road"></span></div>
+    <div id="turn-near"><i></i></div>
+    <div id="turn-lanes"></div>
+    <div id="turn-then"></div>
+  </div>
+  <div id="map-speed"><b>0</b>km/t</div>
+  <div id="trip-strip"><b id="eta"></b><span id="left"></span></div>
+  <div class="mapbtn" id="btn-menu" data-do="menu">Menu</div>
+  <div class="mapbtn" id="btn-in" data-do="zoom:1"><svg viewBox="0 0 48 48"><path d="M24 10v28M10 24h28"/></svg></div>
+  <div class="mapbtn" id="btn-out" data-do="zoom:-1"><svg viewBox="0 0 48 48"><path d="M10 24h28"/></svg></div>
+  <div class="mapbtn" id="btn-follow" data-do="follow">Følg bilen</div>
+  <div id="attribution">© OpenStreetMap contributors</div>
+  <div id="menu"><h2 id="menu-title"></h2><div id="menu-list"></div></div>
+</div>
+
+<div class="page" id="page-music">
+  <canvas id="cover" width="208" height="208"></canvas>
+  <div id="track">
+    <h1 id="track-title"></h1>
+    <p id="track-artist"></p>
+    <div id="progress"><i></i></div>
+    <div id="times"><span id="t-now"></span><span id="t-end"></span></div>
+  </div>
+  <div id="controls">
+    <div class="item ctl" data-do="music:prev"><svg viewBox="0 0 48 48"><path d="M12 11h5v26h-5zM38 11v26L18 24z"/></svg></div>
+    <div class="item ctl" data-do="music:toggle" id="ctl-play"></div>
+    <div class="item ctl" data-do="music:next"><svg viewBox="0 0 48 48"><path d="M31 11h5v26h-5zM10 11v26l20-13z"/></svg></div>
+    <div class="item ctl" data-do="music:shuffle" id="ctl-shuffle"><svg viewBox="0 0 48 48"><path class="line" d="M6 15h7c10 0 12 18 22 18h6M6 33h7c4 0 6-3 8-6M27 21c2-3 4-6 8-6h6M36 9l6 6-6 6M36 27l6 6-6 6"/></svg></div>
+    <div class="item ctl" data-do="music:like" id="ctl-like"><svg viewBox="0 0 48 48"><path class="line" d="M24 40C10 29 7 23 7 17a8.5 8.5 0 0 1 17-2 8.5 8.5 0 0 1 17 2c0 6-3 12-17 23z"/></svg></div>
+  </div>
+  <div id="music-nav">
+    <div class="item" data-do="search:music">Søg</div>
+    <div class="item" data-do="list:playlists">Playlister</div>
+    <div class="item" data-do="list:liked">Sange, du kan lide</div>
+    <div class="item" data-do="list:queue">Kø</div>
+  </div>
+  <div id="recent"></div>
+</div>
+
+<div class="page" id="page-list">
+  <div id="list-head"><div class="item" id="list-back" data-do="back">Tilbage</div><h2 id="list-title"></h2></div>
+  <div id="list" class="scroll"></div>
+</div>
+
+<div class="page" id="page-search">
+  <div class="item" id="search-back" data-do="back">Tilbage</div>
+  <div id="query"></div>
+  <div id="results" class="scroll"></div>
+  <div id="keys"></div>
+</div>
+
+<div class="page" id="page-car">
+  <h2 id="car-where"></h2>
+  <div id="hours"></div>
+  <div class="row"><div><b id="trip-km"></b><span>denne tur</span></div><div><b id="trip-time"></b><span>køretid</span></div><div><b id="trip-avg"></b><span>i snit</span></div><div><b id="trip-break"></b><span id="break-label"></span></div></div>
+  <div id="car-fuel"><span>Tank</span><div id="fuel-bar"><i></i></div><b id="fuel-text"></b></div>
+  <div class="item" id="trip-reset" data-do="reset">Nulstil tur</div>
+</div>
+
+<div id="ask"><p id="ask-text"></p><div class="item" id="ask-yes"></div><div class="item" id="ask-no"></div></div>
+<div id="toast"></div>
+<script src="js/net.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/vehicle.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/map.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/music.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

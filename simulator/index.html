@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mazda app simulator</title>
+<link rel="stylesheet" href="simulator.css">
+</head>
+<body>
+<main>
+  <section id="dash">
+    <div id="bezel"><div id="screen"><iframe id="app" src="../app/index.html" title="Car screen"></iframe></div></div>
+    <div id="console">
+      <div class="side">
+        <button data-in="music">Music</button><button data-in="home">Home</button><button data-in="nav">Nav</button>
+      </div>
+      <div id="commander">
+        <button class="tilt up" data-in="up" aria-label="Tilt up">▲</button>
+        <button class="tilt left" data-in="left" aria-label="Tilt left">◀</button>
+        <button id="knob" data-in="press">Press</button>
+        <button class="tilt right" data-in="right" aria-label="Tilt right">▶</button>
+        <button class="tilt down" data-in="down" aria-label="Tilt down">▼</button>
+      </div>
+      <div class="side">
+        <button data-in="ccw">Turn left</button><button data-in="cw">Turn right</button><button data-in="back">Back</button>
+      </div>
+    </div>
+    <p id="keys"><kbd>Arrows</kbd> tilt <kbd>Enter</kbd> press <kbd>+ −</kbd> or <kbd>Mouse wheel</kbd> turn knob <kbd>Esc</kbd> back <kbd>H</kbd> home <kbd>N</kbd> map <kbd>M</kbd> music</p>
+  </section>
+  <aside>
+    <section>
+      <h2>Phone</h2>
+      <form id="search">
+        <label for="q">Send a destination to the car</label>
+        <div><input id="q" placeholder="Address or place" autocomplete="off" required><button>Search</button></div>
+      </form>
+      <div id="results" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>Drive</h2>
+      <button id="drive" class="main">Pause</button>
+      <label for="rate">Simulation speed: <output id="rate-out">1×</output></label>
+      <input type="range" id="rate" min="0" max="4" value="0">
+      <button id="wrong">Take a wrong turn</button>
+      <label class="check"><input type="checkbox" id="offline"> Lose the internet connection</label>
+      <p id="status"></p>
+    </section>
+  </aside>
+</main>
+<script src="simulator.js"></script>
+</body>
+</html>

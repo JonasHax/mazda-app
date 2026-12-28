@@ -1,7 +1,9 @@
-/* Fixed 800x480 layout. No grid, variables or other CSS the car's old browser may lack. */
+/* Fixed 800x480 screen, scaled by JS to fill any device. No grid or CSS variables, to keep it simple. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 800px; height: 480px; overflow: hidden; }
-body { position: relative; background: #17181a; color: #f4f2ee; font: 22px/1.25 "Segoe UI", "Noto Sans", Arial, sans-serif; cursor: default; -webkit-user-select: none; user-select: none; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+/* #stage is the 800x480 surface everything is positioned inside; the script transforms it to fit. */
+#stage { position: absolute; left: 0; top: 0; width: 800px; height: 480px; overflow: hidden; transform-origin: 0 0;
+  background: #17181a; color: #f4f2ee; font: 22px/1.25 "Segoe UI", "Noto Sans", Arial, sans-serif; cursor: default; -webkit-user-select: none; user-select: none; }
 b { font-weight: 600; }
 svg { fill: #f4f2ee; }
 .line { fill: none; stroke: #f4f2ee; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }

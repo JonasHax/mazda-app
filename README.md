@@ -1,7 +1,7 @@
 # Mazda app
 
 A custom app for the Mazda Connect screen in a 2015 Mazda 2 (firmware 56.00.513 EU N), with Home, Map, Music and Trip and weather pages. The car screen is in Danish.
-It currently runs only in a simulator on a PC. Nothing here installs anything in the car.
+It runs in a PC simulator and as a full-screen web app on a tablet or phone (see TABLET.md). Nothing here installs anything in the car.
 
 ## Run it
 

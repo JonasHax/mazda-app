@@ -2,10 +2,20 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<title>Mazda app</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mazda</title>
 <link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17181a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mazda">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
 </head>
 <body>
+<div id="stage">
 <div id="bar">
   <div id="bar-home"><svg viewBox="0 0 48 48"><path d="M6 24L24 8l18 16h-5v16H28V29h-8v11h-9V24z"/></svg><span id="bar-title"></span></div>
   <span id="bar-turn"></span>
@@ -95,6 +105,7 @@
 
 <div id="ask"><p id="ask-text"></p><div class="item" id="ask-yes"></div><div class="item" id="ask-no"></div></div>
 <div id="toast"></div>
+</div><!-- stage -->
 <script src="js/net.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/vehicle.js"></script>
@@ -103,5 +114,22 @@
 <script src="js/weather.js"></script>
 <script src="js/music.js"></script>
 <script src="js/app.js"></script>
+<script>
+// Scale the fixed 800x480 screen to fill the device, keeping its shape (black bars if needed).
+(function () {
+  var stage = document.getElementById('stage');
+  function fit() {
+    var s = Math.min(window.innerWidth / 800, window.innerHeight / 480);
+    stage.style.transform = 'translate(' + ((window.innerWidth - 800 * s) / 2) + 'px,' +
+      ((window.innerHeight - 480 * s) / 2) + 'px) scale(' + s + ')';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
 </body>
 </html>

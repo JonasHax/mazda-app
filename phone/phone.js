@@ -6,9 +6,14 @@
   function setStatus(t, cls) { $('status').textContent = t; $('status').className = cls || ''; }
 
   function place(f) {
-    var parts = f.display_name.split(', ');
-    var named = f.name && f.name !== parts[0] ? f.name : (/^\d/.test(parts[0]) ? parts[1] + ' ' + parts[0] : parts[0]);
-    return { name: named, sub: parts.slice(/^\d/.test(parts[0]) ? 2 : 1, 4).join(', '), lat: +f.lat, lon: +f.lon };
+    var p = f.properties || {}, c = (f.geometry && f.geometry.coordinates) || [0, 0];
+    var addr = [p.street, p.housenumber].filter(Boolean).join(' ');
+    var name = p.name || addr || p.city || p.county || 'Ukendt sted';
+    var bits = [], town = [p.postcode, p.city].filter(Boolean).join(' ');
+    if (addr && addr !== name) bits.push(addr);
+    if (town && town !== name) bits.push(town);
+    if (p.state && bits.length < 2) bits.push(p.state);
+    return { name: name, sub: bits.slice(0, 2).join(', '), lat: c[1], lon: c[0] };
   }
 
   function send(p, btn) {
@@ -47,19 +52,21 @@
     recents.forEach(function (p) { recentBox.appendChild(resultRow(p)); });
   }
 
-  // ---- search ----
+  // ---- search (Photon: type-ahead geocoder, matches partial names like "østerå") ----
+  var BIAS = { lat: 56.0, lon: 10.2 };   // rough Denmark centre, to rank Danish results first
   function search(q) {
     setStatus('Søger…');
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=dk,se,de&accept-language=da&q=' + encodeURIComponent(q));
+    xhr.open('GET', 'https://photon.komoot.io/api/?limit=6&lat=' + BIAS.lat + '&lon=' + BIAS.lon + '&q=' + encodeURIComponent(q));
     xhr.timeout = 15000;
     xhr.onload = function () {
-      var found;
-      try { found = JSON.parse(xhr.responseText); } catch (e) { return setStatus('Noget gik galt. Prøv igen.', 'bad'); }
+      var r;
+      try { r = JSON.parse(xhr.responseText); } catch (e) { return setStatus('Noget gik galt. Prøv igen.', 'bad'); }
+      var feats = r.features || [];
       results.innerHTML = '';
-      if (!found.length) return setStatus('Ingen resultater for "' + q + '".');
+      if (!feats.length) return setStatus('Ingen resultater for "' + q + '".');
       setStatus('Tryk på et sted for at sende det til bilen.');
-      found.forEach(function (f) { results.appendChild(resultRow(place(f))); });
+      feats.forEach(function (f) { results.appendChild(resultRow(place(f))); });
     };
     xhr.onerror = xhr.ontimeout = function () { setStatus('Ingen forbindelse. Prøv igen.', 'bad'); };
     xhr.send();
@@ -100,8 +107,16 @@
     }
   }
 
+  var liveTimer;
+  $('q').addEventListener('input', function () {
+    clearTimeout(liveTimer);
+    var q = $('q').value.trim();
+    if (q.length < 3) { results.innerHTML = ''; return; }
+    liveTimer = setTimeout(function () { search(q); }, 300);
+  });
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
+    clearTimeout(liveTimer);
     var q = $('q').value.trim();
     if (q) search(q);
   });

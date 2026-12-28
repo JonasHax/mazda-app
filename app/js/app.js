@@ -193,21 +193,31 @@ var App = (function () {
 
   // ---- search: the same page finds music and places ----
   var SEARCHES = {
-    music: { hint: 'Sang, kunstner eller playliste', live: true, run: function (q, done) {
+    music: { hint: 'Sang, kunstner eller playliste', live: true, min: 1, run: function (q, done) {
       Music.search(q, function (found) { done(found.playlists.map(playlistRow).concat(found.tracks.map(songRow(found.tracks, { name: 'Søgning' })))); });
     } },
-    places: { hint: 'Adresse eller sted', live: false, run: function (q, done, failed) {
-      var xhr = new XMLHttpRequest();
+    // Photon is a type-ahead geocoder, so it matches as you type ("østerå" -> Østerådalen) and
+    // ranks results near the car's position.
+    places: { hint: 'Adresse eller sted', live: true, min: 3, delay: 300, run: function (q, done, failed) {
       if (Net.blocked) { Net.fail(); return failed(); }
-      xhr.open('GET', 'https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=dk,se,de&accept-language=da&q=' + encodeURIComponent(q));
+      var xhr = new XMLHttpRequest(), v = Vehicle.state;
+      xhr.open('GET', 'https://photon.komoot.io/api/?limit=6&lat=' + v.lat + '&lon=' + v.lon + '&q=' + encodeURIComponent(q));
       xhr.timeout = 15000;
       xhr.onload = function () {
-        var found;
+        var r;
         Net.ok();
-        try { found = JSON.parse(xhr.responseText); } catch (e) { return failed(); }
-        done(found.map(function (f) {
-          var parts = f.display_name.split(', '), named = f.name && f.name !== parts[0] ? f.name : /^\d/.test(parts[0]) ? parts[1] + ' ' + parts[0] : parts[0];
-          return { title: named, side: parts.slice(/^\d/.test(parts[0]) ? 2 : 1, 4).join(', '), action: function () { search.pick({ name: named, lat: +f.lat, lon: +f.lon }); } };
+        try { r = JSON.parse(xhr.responseText); } catch (e) { return failed(); }
+        done((r.features || []).map(function (f) {
+          var p = f.properties || {}, c = (f.geometry && f.geometry.coordinates) || [0, 0];
+          var addr = [p.street, p.housenumber].filter(Boolean).join(' ');
+          var name = p.name || addr || p.city || p.county || 'Ukendt sted';
+          var bits = [], town = [p.postcode, p.city].filter(Boolean).join(' ');
+          if (addr && addr !== name) bits.push(addr);
+          if (town && town !== name) bits.push(town);
+          if (p.state && bits.length < 2) bits.push(p.state);
+          if (!bits.length && p.country) bits.push(p.country);
+          var dest = { name: name, lat: c[1], lon: c[0] };
+          return { title: name, side: bits.slice(0, 2).join(', '), action: function () { search.pick(dest); } };
         }));
       };
       xhr.onerror = xhr.ontimeout = function () { Net.fail(); failed(); };
@@ -241,11 +251,15 @@ var App = (function () {
       if (jump && rows.length && page === 'search') setFocus($('results').querySelector('.item'));
     }, function () { if (id === searchId) showResults([], 'Ingen forbindelse. Prøv igen om lidt.'); });
   }
+  var liveTimer;
   function type(ch) {
-    if (ch === 'go') return runSearch(true);
+    if (ch === 'go') { clearTimeout(liveTimer); return runSearch(true); }
     search.q = ch === 'del' ? search.q.slice(0, -1) : (search.q + ch).slice(0, 40);
     drawQuery();
-    if (search.kind.live) runSearch(false);
+    if (!search.kind.live) return;
+    clearTimeout(liveTimer);
+    if (search.q.trim().length < (search.kind.min || 1)) { ++searchId; return showResults([], search.q.trim() ? 'Skriv lidt mere…' : ' '); }
+    liveTimer = setTimeout(function () { runSearch(false); }, search.kind.delay || 0);
   }
 
   // ---- map menu ----
@@ -271,7 +285,7 @@ var App = (function () {
     openMenu('Kort', entries);
   }
   function destinations() {
-    openList('Hvor skal du hen?', function () {
+    openList('Hvor skal du hen?', function (done) {
       var rows = [{ title: 'Søg adresse eller sted', action: function () { openSearch('places'); } }, fixed('home', 'Hjem'), fixed('work', 'Arbejde')], seen = {};
       recent.concat(PLACES).forEach(function (p) {
         if (seen[p.name] || rows.length > 8) return;
@@ -280,9 +294,11 @@ var App = (function () {
       });
       if (saved.home) rows.push({ title: 'Skift adresse for Hjem', action: function () { choose('home', 'Hjem'); } });
       if (saved.work) rows.push({ title: 'Skift adresse for Arbejde', action: function () { choose('work', 'Arbejde'); } });
-      return rows;
+      done(rows);
     }, 'Kort');
   }
+  // One-tap home from the dashboard; asks for the address the first time.
+  function goHome() { if (saved.home) navigate(saved.home); else choose('home', 'Hjem'); }
   function away(p) { return metres(Geo.dist([Vehicle.state.lon, Vehicle.state.lat], [p.lon, p.lat])); }
   function fixed(key, label) {
     var p = saved[key];
@@ -326,6 +342,7 @@ var App = (function () {
     if (e.action) e.action();
     else if (d[0] === 'go') go(d[1]);
     else if (d[0] === 'mapTile') { if (Nav.dest) go('map'); else destinations(); }
+    else if (d[0] === 'hjem') goHome();
     else if (d[0] === 'music') Music[d[1]]();
     else if (d[0] === 'spotify') spotifyTap();
     else if (d[0] === 'list') openList(LISTS[d[1]][0], LISTS[d[1]][1]);

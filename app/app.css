@@ -136,6 +136,10 @@ svg { fill: #f4f2ee; }
 #toast { position: absolute; left: 118px; top: 398px; width: 480px; padding: 18px 20px; text-align: center; background: #f4f2ee; color: #17181a; border-radius: 10px; display: none; }
 
 #home-attribution { position: absolute; right: 0; top: 0; padding: 1px 8px; font-size: 13px; background: #17181a; color: #d5d5d5; }
+#home-hjem { position: absolute; left: 12px; top: 12px; height: 52px; line-height: 52px; padding: 0 18px 0 14px; border-radius: 26px;
+  background: rgba(23, 24, 26, 0.86); border: none; font-size: 23px; font-weight: 600; }
+#home-hjem svg { width: 28px; height: 28px; vertical-align: -6px; margin-right: 8px; }
+#home-hjem.focus { background: #e5383b; }
 
 #ask { position: absolute; left: 130px; top: 130px; width: 540px; padding: 26px 24px 24px; background: #17181a; border: 2px solid #6a6b6e; border-radius: 14px; display: none; overflow: hidden; }
 #ask p { font-size: 28px; margin-bottom: 22px; text-align: center; }

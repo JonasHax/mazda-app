@@ -10,8 +10,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
   --text: #f1f3f5; --dim: #99a0a8; --faint: #c6cace;
   --accent: #e5383b; --accent-ink: #fff; --info: #7bb4ff; --good: #1db954;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.46); --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34);
-  --r: 14px; --r-lg: 18px;
-  position: absolute; left: 0; top: 0; width: 800px; height: 480px; overflow: hidden; transform-origin: 0 0;
+  --r: 14px; --r-lg: 18px; --wl: 800px; --hl: 480px;
+  position: absolute; left: 0; top: 0; width: var(--wl); height: var(--hl); overflow: hidden; transform-origin: 0 0;
   background: radial-gradient(130% 100% at 50% -10%, #171c22 0%, var(--bg) 60%); color: var(--text);
   font: 22px/1.3 "Inter", "Segoe UI", system-ui, "Noto Sans", Arial, sans-serif;
   letter-spacing: -0.006em; cursor: default; -webkit-user-select: none; user-select: none;
@@ -19,7 +19,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 b { font-weight: 600; }
 svg { fill: var(--text); }
 .line { fill: none; stroke: var(--text); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.page { position: absolute; left: 0; top: 50px; width: 800px; height: 430px; display: none; }
+.page { position: absolute; left: 0; top: 50px; width: var(--wl); height: calc(var(--hl) - 50px); display: none; }
 .page.on { display: block; }
 
 /* Everything the knob can stop at */
@@ -29,7 +29,7 @@ svg { fill: var(--text); }
 .item.focus { border-color: var(--accent) !important; box-shadow: 0 0 0 4px rgba(229, 56, 59, 0.22); }
 
 /* ---- Top bar ---- */
-#bar { position: absolute; left: 0; top: 0; width: 800px; height: 50px; line-height: 50px;
+#bar { position: absolute; left: 0; top: 0; width: var(--wl); height: 50px; line-height: 50px;
   border-bottom: 1px solid var(--line); background: rgba(14, 17, 20, 0.6); }
 #bar-home { position: absolute; left: 0; top: 0; height: 50px; min-width: 120px; padding: 0 18px 0 54px; font-weight: 700; font-size: 24px; cursor: pointer; }
 #bar-home svg { position: absolute; left: 16px; top: 9px; width: 32px; height: 32px; fill: var(--accent); }
@@ -44,7 +44,7 @@ svg { fill: var(--text); }
 .tile.focus { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
 .card-label { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
 
-#tile-map { left: 14px; top: 4px; width: 492px; height: 412px; padding: 0; overflow: hidden; }
+#tile-map { left: 14px; top: 4px; right: 294px; height: 412px; padding: 0; overflow: hidden; }
 #home-map { display: block; width: 100%; height: 100%; }
 .tile-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 22px 18px;
   background: linear-gradient(to top, rgba(6, 8, 10, 0.96), rgba(6, 8, 10, 0.5) 48%, transparent); }
@@ -52,18 +52,18 @@ svg { fill: var(--text); }
 .tile-foot b { font-size: 31px; font-weight: 700; letter-spacing: -0.01em; }
 .tile-foot span { color: var(--faint); font-size: 22px; margin-top: 3px; }
 
-#tile-music { left: 518px; top: 4px; width: 268px; height: 202px; padding: 16px; }
+#tile-music { right: 14px; top: 4px; width: 268px; height: 202px; padding: 16px; }
 #tile-music .card-label { position: absolute; left: 16px; top: 16px; }
 #home-cover { position: absolute; left: 16px; top: 48px; width: 88px; height: 88px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); }
 #home-track { position: absolute; left: 118px; right: 16px; top: 50px; font-size: 25px; font-weight: 600; line-height: 29px; max-height: 58px;
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
 #home-artist { position: absolute; left: 118px; right: 16px; top: 112px; font-size: 21px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#home-play { position: absolute; left: 700px; top: 130px; width: 66px; height: 66px; border-radius: 33px;
+#home-play { position: absolute; right: 34px; top: 130px; width: 66px; height: 66px; border-radius: 33px;
   background: var(--accent); border: none; box-shadow: 0 8px 20px rgba(229, 56, 59, 0.46); }
 #home-play svg { width: 34px; height: 34px; margin: 16px; fill: #fff; }
 #home-play.focus { box-shadow: 0 0 0 4px #fff, 0 8px 20px rgba(229, 56, 59, 0.46); }
 
-#tile-car { left: 518px; top: 220px; width: 268px; height: 196px; padding: 16px; }
+#tile-car { right: 14px; top: 220px; width: 268px; height: 196px; padding: 16px; }
 #home-where { position: absolute; left: 16px; top: 16px; }
 #home-weather { position: absolute; left: 10px; top: 44px; width: 96px; height: 96px; }
 #home-weather svg { width: 96px; height: 96px; }
@@ -80,7 +80,7 @@ svg { fill: var(--text); }
 #home-hjem.focus svg { fill: #fff; }
 
 /* ---- Map ---- */
-#map { display: block; }
+#map { display: block; width: var(--wl); height: calc(var(--hl) - 50px); }
 #turn { position: absolute; left: 14px; top: 8px; width: 420px; border-radius: var(--r-lg); overflow: hidden; display: none;
   background: linear-gradient(135deg, #1b63b8, #0c4486); box-shadow: var(--shadow); }
 #turn.near { background: linear-gradient(135deg, #2a7fe0, #1366c4); }
@@ -117,13 +117,13 @@ svg { fill: var(--text); }
   background: linear-gradient(135deg, #1b63b8, #0c4486); border-color: transparent; }
 #attribution { position: absolute; right: 0; bottom: 0; padding: 2px 9px; font-size: 13px; background: rgba(6, 8, 10, 0.5); color: var(--faint); border-top-left-radius: 8px; }
 
-#menu { position: absolute; right: 0; top: 0; width: 390px; height: 430px; background: rgba(16, 19, 23, 0.94);
+#menu { position: absolute; right: 0; top: 0; width: 390px; height: 100%; background: rgba(16, 19, 23, 0.94);
   border-left: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); padding: 12px 14px; display: none; }
 #menu h2 { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); padding: 6px 14px 10px; }
 #menu .item { height: 60px; line-height: 56px; padding: 0 16px; margin-bottom: 6px; font-size: 25px; background: var(--surface-2); }
 
 /* ---- Music ---- */
-#cover { position: absolute; left: 24px; top: 6px; border-radius: 16px; box-shadow: var(--shadow); }
+#cover { position: absolute; left: 24px; top: 6px; width: 208px; height: 208px; border-radius: 16px; box-shadow: var(--shadow); }
 #track { position: absolute; left: 256px; top: 2px; width: 520px; }
 #track h1 { font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #track p { font-size: 25px; color: var(--dim); margin: 2px 0 14px; }

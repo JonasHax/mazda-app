@@ -5,8 +5,8 @@
   "lang": "da",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#17181a",
-  "theme_color": "#17181a",
+  "background_color": "#0e1114",
+  "theme_color": "#0e1114",
   "start_url": ".",
   "scope": ".",
   "icons": [

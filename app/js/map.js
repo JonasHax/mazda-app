@@ -60,6 +60,17 @@ function MapView(canvas) {
 MapView.night = false;
 MapView.headingUp = true;
 
+// Size the canvas to its displayed box at the device's pixel density, so the map is sharp and fills
+// whatever space the responsive layout gives it. Drawing stays in logical (CSS) pixels; see draw().
+MapView.prototype.resize = function (cssW, cssH, rs) {
+  cssW = Math.round(cssW); cssH = Math.round(cssH); rs = rs || 1;
+  if (this.w === cssW && this.h === cssH && this.rs === rs) return;
+  this.w = cssW; this.h = cssH; this.rs = rs;
+  this.canvas.width = Math.round(cssW * rs);
+  this.canvas.height = Math.round(cssH * rs);
+  this.look = null; this.view = null; this.shown = null;   // force a redraw at the new size
+};
+
 MapView.prototype.zoom = function (step) {
   if (this.overview) this.pan(0, 0);
   if (this.free) { this.free.z = Math.max(6, Math.min(19, this.free.z + step)); this.free.at = Date.now(); }
@@ -118,6 +129,7 @@ MapView.prototype.draw = function () {
     Tiles.loaded, MapView.night, Nav.status, Nav.rerouting, Nav.waiting, Nav.route && Nav.route.total, Nav.dest && Nav.dest.lat, Net.offline].join();
   if (look === this.look && now - this.drawn < 2000) return;
   this.look = look; this.drawn = now;
+  ctx.setTransform(this.rs || 1, 0, 0, this.rs || 1, 0, 0);   // render at device pixels, draw in logical ones
   this.view = { z: z, centre: centre, ax: ax, ay: ay, angle: angle };
   half = Math.ceil(Math.sqrt(ax * ax + ay * ay)) + 2;
   if (this.buffer.width !== half * 2) this.buffer.width = this.buffer.height = half * 2;

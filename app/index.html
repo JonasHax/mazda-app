@@ -124,13 +124,21 @@
 <script src="js/channel.js"></script>
 <script src="js/app.js"></script>
 <script>
-// Scale the fixed 800x480 screen to fill the device, keeping its shape (black bars if needed).
+// Fill the device screen with no letterbox: lock the tighter axis to the 800x480 design and extend
+// the other so the layout flows into the real screen shape. Canvases then render at the device's
+// pixel density (window.__rs) so the map and album art stay sharp. At exactly 5:3 this is unchanged.
 (function () {
   var stage = document.getElementById('stage');
   function fit() {
-    var s = Math.min(window.innerWidth / 800, window.innerHeight / 480);
-    stage.style.transform = 'translate(' + ((window.innerWidth - 800 * s) / 2) + 'px,' +
-      ((window.innerHeight - 480 * s) / 2) + 'px) scale(' + s + ')';
+    var vw = window.innerWidth, vh = window.innerHeight, dpr = window.devicePixelRatio || 1, scale, wl, hl;
+    if (vw / vh > 800 / 480) { scale = vh / 480; hl = 480; wl = Math.round(vw / scale); }
+    else { scale = vw / 800; wl = 800; hl = Math.round(vh / scale); }
+    stage.style.width = wl + 'px'; stage.style.height = hl + 'px';
+    stage.style.setProperty('--wl', wl + 'px');
+    stage.style.setProperty('--hl', hl + 'px');
+    stage.style.transform = 'scale(' + scale + ')';
+    window.__rs = scale * dpr;
+    if (window.__relayout) window.__relayout();
   }
   fit();
   window.addEventListener('resize', fit);

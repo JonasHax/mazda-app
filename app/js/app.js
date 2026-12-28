@@ -13,6 +13,14 @@ var App = (function () {
   var saved = Store.get('places', {}), colours = Store.get('colours', 'auto'), question = null, overviewAt = 0;
   var list = null, search = null, searchId = 0;
   var mainMap = new MapView($('map')), homeMap = new MapView($('home-map'));
+  // Keep canvases sized to their on-screen box at the device's pixel density (set by the fit() script).
+  function fitCanvas(mv) { var c = mv.canvas; if (c.clientWidth && c.clientHeight) mv.resize(c.clientWidth, c.clientHeight, window.__rs || 1); }
+  function ensureCover(id, track) {
+    var c = $(id); if (!c || !c.clientWidth) return;
+    var rs = window.__rs || 1, bw = Math.round(c.clientWidth * rs), bh = Math.round(c.clientHeight * rs);
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; Music.cover(c, track); }
+  }
+  window.__relayout = function () { coverShown = null; recentShown = ''; };
 
   function $(id) { return document.getElementById(id); }
   function text(id, s) { var e = $(id); s = String(s); if (e.textContent !== s) e.textContent = s; }
@@ -498,6 +506,7 @@ var App = (function () {
       if (typeof Spotify !== 'undefined') text('spotify-btn', Spotify.connected() ? 'Spotify ✓' : 'Spotify');
       drawRecent();
     }
+    ensureCover('cover', m.track); ensureCover('home-cover', m.track);
     var ck = m.track && (m.track.uri || m.track.id);
     if (coverShown !== ck) { coverShown = ck; Music.cover($('cover'), m.track); Music.cover($('home-cover'), m.track); }
     if (page === 'car') {
@@ -568,8 +577,8 @@ var App = (function () {
   var frame = window.requestAnimationFrame || function (fn) { setTimeout(fn, 50); };
   (function loop() {
     var start = Date.now(), cost;
-    if (page === 'map') mainMap.draw();
-    if (page === 'home') homeMap.draw();
+    if (page === 'map') { fitCanvas(mainMap); mainMap.draw(); }
+    if (page === 'home') { fitCanvas(homeMap); homeMap.draw(); }
     // On a slow screen, leave two thirds of the time for everything else.
     cost = Date.now() - start;
     if (cost > 8) setTimeout(loop, cost * 2); else frame(loop);

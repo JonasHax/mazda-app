@@ -1,9 +1,15 @@
 /* Fixed 800x480 screen, scaled by JS to fill any device. No grid or CSS variables, to keep it simple. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-/* #stage is the 800x480 surface everything is positioned inside; the script transforms it to fit. */
-#stage { position: absolute; left: 0; top: 0; width: 800px; height: 480px; overflow: hidden; transform-origin: 0 0;
-  background: #17181a; color: #f4f2ee; font: 22px/1.25 "Segoe UI", "Noto Sans", Arial, sans-serif; cursor: default; -webkit-user-select: none; user-select: none; }
+/* #stage is the 800x480 surface everything is positioned inside; the script transforms it to fit.
+   Design tokens live here. Modern CSS is fine now the app runs on a tablet, not the car's browser. */
+#stage {
+  --bg: #0f1215; --surface: #1a1e23; --surface-2: #252a31; --line: rgba(255, 255, 255, 0.08);
+  --text: #f1f3f5; --dim: #9aa1a9; --accent: #e5383b; --info: #7bb4ff;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  position: absolute; left: 0; top: 0; width: 800px; height: 480px; overflow: hidden; transform-origin: 0 0;
+  background: var(--bg); color: var(--text);
+  font: 22px/1.25 "Segoe UI", "Noto Sans", system-ui, Arial, sans-serif; cursor: default; -webkit-user-select: none; user-select: none; }
 b { font-weight: 600; }
 svg { fill: #f4f2ee; }
 .line { fill: none; stroke: #f4f2ee; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
@@ -14,34 +20,46 @@ svg { fill: #f4f2ee; }
 .item { cursor: pointer; background: #282a2d; border: 4px solid #282a2d; border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item.focus { border-color: #e5383b !important; }
 
-#bar { position: absolute; left: 0; top: 0; width: 800px; height: 50px; line-height: 50px; }
-#bar-home { position: absolute; left: 0; top: 0; height: 50px; min-width: 120px; padding: 0 18px 0 58px; font-weight: 600; font-size: 24px; cursor: pointer; }
-#bar-home svg { position: absolute; left: 14px; top: 8px; width: 34px; height: 34px; }
+#bar { position: absolute; left: 0; top: 0; width: 800px; height: 50px; line-height: 50px; border-bottom: 1px solid var(--line); }
+#bar-home { position: absolute; left: 0; top: 0; height: 50px; min-width: 120px; padding: 0 18px 0 56px; font-weight: 600; font-size: 24px; cursor: pointer; }
+#bar-home svg { position: absolute; left: 16px; top: 9px; width: 32px; height: 32px; fill: var(--accent); }
 #bar-turn { position: absolute; left: 190px; width: 420px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #8fc0ff; font-size: 24px; }
 #bar-right { position: absolute; right: 18px; top: 0; font-size: 24px; }
 #bar-right span { margin-left: 18px; }
 #bar-temp { color: #b4b5b8; }
 #bar-net { color: #ff8a80; font-size: 20px; }
 
-.tile { position: absolute; }
-#tile-map { left: 14px; top: 4px; width: 492px; height: 412px; }
-#home-map { display: block; }
-.tile-foot { position: absolute; left: 0; bottom: 0; width: 100%; padding: 12px 18px 14px; background: #0a4c93; }
-.tile-foot b, .tile-foot span { display: block; overflow: hidden; text-overflow: ellipsis; }
-.tile-foot b { font-size: 29px; }
-#tile-music { left: 518px; top: 4px; width: 268px; height: 212px; padding: 14px; }
-#tile-music canvas { display: block; border-radius: 5px; margin-bottom: 10px; }
-#tile-music b, #tile-music span { display: block; overflow: hidden; text-overflow: ellipsis; }
-#tile-music span { color: #c3c4c7; }
-#home-play { position: absolute; left: 676px; top: 28px; width: 88px; height: 88px; border-radius: 44px; background: #43464a; border-color: #43464a; }
-#home-play svg { width: 52px; height: 52px; margin: 14px; }
-#tile-car { left: 518px; top: 228px; width: 268px; height: 188px; padding: 14px; }
-#home-where, #home-advice { display: block; overflow: hidden; text-overflow: ellipsis; }
-#home-where { color: #c3c4c7; }
-#home-weather { float: left; width: 88px; height: 88px; margin: 4px 14px 2px 0; }
-#home-weather svg { width: 88px; height: 88px; }
-#home-temp { display: block; font-size: 64px; line-height: 92px; font-weight: 300; }
-#home-advice { clear: both; font-size: 23px; }
+/* ---- Home dashboard ---- */
+.tile { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.tile.focus { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+.card-label { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+
+#tile-map { left: 14px; top: 4px; width: 492px; height: 412px; padding: 0; overflow: hidden; }
+#home-map { display: block; width: 100%; height: 100%; }
+.tile-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 52px 22px 18px;
+  background: linear-gradient(to top, rgba(6, 8, 10, 0.95), rgba(6, 8, 10, 0.55) 46%, transparent); }
+.tile-foot b, .tile-foot span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-foot b { font-size: 30px; font-weight: 700; }
+.tile-foot span { color: #d4d8dd; font-size: 22px; margin-top: 3px; }
+
+#tile-music { left: 518px; top: 4px; width: 268px; height: 202px; padding: 16px; }
+#tile-music .card-label { position: absolute; left: 16px; top: 16px; }
+#home-cover { position: absolute; left: 16px; top: 48px; width: 88px; height: 88px; border-radius: 12px; box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45); }
+#home-track { position: absolute; left: 118px; right: 16px; top: 50px; font-size: 25px; font-weight: 600; line-height: 29px; max-height: 58px;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+#home-artist { position: absolute; left: 118px; right: 16px; top: 112px; font-size: 21px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#home-play { position: absolute; left: 700px; top: 130px; width: 66px; height: 66px; border-radius: 33px; background: var(--accent); border: none;
+  box-shadow: 0 6px 16px rgba(229, 56, 59, 0.42); }
+#home-play svg { width: 34px; height: 34px; margin: 16px; fill: #fff; }
+#home-play.focus { box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(229, 56, 59, 0.42); }
+
+#tile-car { left: 518px; top: 220px; width: 268px; height: 196px; padding: 16px; }
+#home-where { position: absolute; left: 16px; top: 16px; }
+#home-weather { position: absolute; left: 10px; top: 44px; width: 96px; height: 96px; }
+#home-weather svg { width: 96px; height: 96px; }
+#home-temp { position: absolute; left: 118px; top: 44px; font-size: 68px; line-height: 96px; font-weight: 300; letter-spacing: -0.01em; }
+#home-advice { position: absolute; left: 16px; right: 16px; top: 142px; font-size: 22px; color: #d4d8dd; line-height: 27px; max-height: 54px;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 #map { display: block; }
 #turn { position: absolute; left: 14px; top: 8px; width: 420px; background: #0a4c93; border-radius: 10px; overflow: hidden; display: none; }
@@ -136,10 +154,12 @@ svg { fill: #f4f2ee; }
 #toast { position: absolute; left: 118px; top: 398px; width: 480px; padding: 18px 20px; text-align: center; background: #f4f2ee; color: #17181a; border-radius: 10px; display: none; }
 
 #home-attribution { position: absolute; right: 0; top: 0; padding: 1px 8px; font-size: 13px; background: #17181a; color: #d5d5d5; }
-#home-hjem { position: absolute; left: 12px; top: 12px; height: 52px; line-height: 52px; padding: 0 18px 0 14px; border-radius: 26px;
-  background: rgba(23, 24, 26, 0.86); border: none; font-size: 23px; font-weight: 600; }
-#home-hjem svg { width: 28px; height: 28px; vertical-align: -6px; margin-right: 8px; }
-#home-hjem.focus { background: #e5383b; }
+#home-hjem { position: absolute; left: 14px; top: 14px; height: 54px; line-height: 54px; padding: 0 20px 0 16px; border-radius: 27px;
+  background: rgba(14, 16, 19, 0.68); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 23px; font-weight: 600; }
+#home-hjem svg { width: 27px; height: 27px; vertical-align: -5px; margin-right: 9px; fill: var(--accent); }
+#home-hjem.focus { background: var(--accent); border-color: var(--accent); }
+#home-hjem.focus svg { fill: #fff; }
 
 #ask { position: absolute; left: 130px; top: 130px; width: 540px; padding: 26px 24px 24px; background: #17181a; border: 2px solid #6a6b6e; border-radius: 14px; display: none; overflow: hidden; }
 #ask p { font-size: 28px; margin-bottom: 22px; text-align: center; }

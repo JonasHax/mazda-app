@@ -14,7 +14,13 @@ var Spotify = (function () {
   try { tok = JSON.parse(localStorage.getItem('spotify.tok')); } catch (e) { tok = null; }
   function save() { try { localStorage.setItem('spotify.tok', JSON.stringify(tok)); } catch (e) {} }
   function drop() { tok = null; try { localStorage.removeItem('spotify.tok'); } catch (e) {} }
-  function redirectUri() { return location.origin + location.pathname; }
+  // Always resolve to the canonical ".../app/" so it matches the registered redirect URI whether the
+  // installed app launches at ".../app", ".../app/" or ".../app/index.html".
+  function redirectUri() {
+    var p = location.pathname.replace(/index\.html$/, '');
+    if (p.charAt(p.length - 1) !== '/') p += '/';
+    return location.origin + p;
+  }
 
   // ---- PKCE login ----
   function rand(n) {

@@ -42,3 +42,19 @@ The phone writes `{ place, ts }` to `channels/<pairCode>` in the database. The c
 every few seconds and, on a newer timestamp, calls its "destination received" handler — the same
 one the built-in simulator uses. No personal data leaves the two devices beyond the destination
 you pick.
+
+## Sharing straight from Maps (Android)
+
+After adding the phone page to the home screen, it shows up in the Android share sheet:
+
+1. In **Google Maps** (or any app), open a place → **Share**.
+2. Pick **Til bilen** from the share sheet.
+3. The page opens with that place ready — tap it to send to the car.
+
+It reads coordinates straight from the shared link when they're there, and otherwise looks the
+place up by name. The URL is cleaned afterwards, so nothing lingers in the address bar.
+
+**iPhone:** iOS/Safari does not support share targets, so "Til bilen" will not appear in the iOS
+share sheet. On an iPhone, search the address in the app instead, or in Maps use **Share → Copy**
+and paste it into the search box. Searching and sending work fully on iPhone; only the one-tap
+share sheet entry is Android-only.

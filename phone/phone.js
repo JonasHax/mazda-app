@@ -65,6 +65,41 @@
     xhr.send();
   }
 
+  // ---- shared from Maps (Android share target) ----
+  function cleanName(s) { return s ? s.split(/\r?\n/)[0].replace(/https?:\/\/\S+/g, '').trim() : ''; }
+  function parseCoords(s) {
+    var pats = [
+      /@(-?\d+\.\d+),(-?\d+\.\d+)/,                                             // google ...@55.67,12.56
+      /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,                                         // google place data
+      /(?:ll|q|sll|daddr|coordinate|center|destination)=(-?\d+\.\d+),(-?\d+\.\d+)/i, // apple/google query
+      /geo:(-?\d+\.\d+),(-?\d+\.\d+)/i,
+      /(-?\d{1,2}\.\d{3,}),\s?(-?\d{1,3}\.\d{3,})/                              // bare "lat, lon"
+    ];
+    for (var i = 0; i < pats.length; i++) {
+      var m = s.match(pats[i]);
+      if (m) { var la = +m[1], lo = +m[2]; if (la >= -90 && la <= 90 && lo >= -180 && lo <= 180) return { lat: la, lon: lo }; }
+    }
+    return null;
+  }
+  function fromShare() {
+    var p = new URLSearchParams(location.search);
+    var raw = [p.get('title'), p.get('text'), p.get('url')].filter(Boolean).join('\n');
+    if (!raw) return;
+    history.replaceState({}, '', location.pathname);
+    var name = cleanName(p.get('title') || p.get('text') || '');
+    if (!name) { var mp = raw.match(/\/place\/([^\/@?]+)/); if (mp) try { name = decodeURIComponent(mp[1]).replace(/\+/g, ' ').trim(); } catch (e) {} }
+    var coord = parseCoords(raw);
+    if (coord) {
+      var pl = { name: name || 'Delt placering', sub: coord.lat.toFixed(4) + ', ' + coord.lon.toFixed(4), lat: coord.lat, lon: coord.lon };
+      results.innerHTML = ''; results.appendChild(resultRow(pl));
+      setStatus('Fra Maps — tryk for at sende til bilen.');
+    } else if (name) {
+      $('q').value = name; search(name);
+    } else {
+      setStatus('Kunne ikke læse det delte link. Søg efter stedet i stedet.', 'bad');
+    }
+  }
+
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
     var q = $('q').value.trim();
@@ -75,4 +110,5 @@
     ? 'Parret med bilen · kode: ' + Channel.code
     : 'Samme-browser-tilstand · se PHONE.md for at sende mellem enheder';
   drawRecent();
+  fromShare();
 })();

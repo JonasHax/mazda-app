@@ -90,7 +90,7 @@ svg { fill: #f4f2ee; }
 .ctl.active .line { stroke: #17181a; }
 #ctl-like.active .line { fill: #17181a; }
 #music-nav { position: absolute; left: 24px; top: 228px; width: 772px; }
-#music-nav .item { float: left; height: 68px; line-height: 60px; padding: 0 24px; margin-right: 10px; font-size: 24px; }
+#music-nav .item { float: left; height: 68px; line-height: 60px; padding: 0 17px; margin-right: 8px; font-size: 24px; }
 #recent { position: absolute; left: 24px; top: 308px; width: 772px; }
 .playlist { float: left; width: 180px; height: 108px; margin-right: 10px; padding: 10px 12px; font-size: 24px; font-weight: 600; }
 

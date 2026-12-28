@@ -1,9 +1,9 @@
 // Caches the app's own files so it opens full-screen and offline. Map tiles, routes,
 // weather and Spotify always go to the network.
-var CACHE = 'mazda-app-v1';
+var CACHE = 'mazda-app-v2';
 var SHELL = [
-  './', 'index.html', 'app.css', 'manifest.json',
-  'js/net.js', 'js/geo.js', 'js/vehicle.js', 'js/nav.js', 'js/map.js', 'js/weather.js', 'js/music.js', 'js/app.js',
+  './', 'index.html', 'app.css', 'manifest.json', 'config.js',
+  'js/net.js', 'js/geo.js', 'js/vehicle.js', 'js/nav.js', 'js/map.js', 'js/weather.js', 'js/music.js', 'js/spotify.js', 'js/channel.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'
 ];
 self.addEventListener('install', function (e) {

@@ -154,33 +154,41 @@ var App = (function () {
   }
   function songRow(tracks, from, color) {
     return function (t, i) {
-      return { title: t.title, side: t.artist, color: color, current: Music.now().track === t, action: function () { Music.play(tracks, i, from); go('music'); } };
+      return { title: t.title, side: t.artist, color: color, current: Music.same(Music.now().track, t), action: function () { Music.play(tracks, i, from); go('music'); } };
     };
   }
   function playlistRow(p) {
-    return { title: p.name, side: p.tracks.length + ' sange', color: p.color, action: function () {
-      openList(p.name, function () {
-        return [{ title: 'Afspil alle', color: p.color, action: function () { Music.play(p.tracks, 0, p); go('music'); } }].concat(p.tracks.map(songRow(p.tracks, p)));
+    return { title: p.name, side: (p.count != null ? p.count : p.tracks.length) + ' sange', color: p.color, action: function () {
+      openList(p.name, function (done) {
+        Music.tracksOf(p, function (tracks) {
+          done([{ title: 'Afspil alle', color: p.color, action: function () { Music.play(tracks, 0, p); go('music'); } }].concat(tracks.map(songRow(tracks, p))));
+        });
       });
     } };
   }
+  // Each loader calls back with its rows, because Spotify fetches them online.
   var LISTS = {
-    playlists: ['Playlister', function () { return Music.playlists.map(playlistRow); }],
-    liked: ['Sange, du kan lide', function () { var t = Music.liked(); return t.map(songRow(t, { name: 'Sange, du kan lide' })); }],
-    queue: ['Kø', function () { var n = Music.now(); return n.queue.map(songRow(n.queue, n.source)); }]
+    playlists: ['Playlister', function (done) { Music.playlists(function (ps) { done(ps.map(playlistRow)); }); }],
+    liked: ['Sange, du kan lide', function (done) { Music.liked(function (t) { done(t.map(songRow(t, { name: 'Sange, du kan lide' }))); }); }],
+    queue: ['Kø', function (done) { Music.queue(function (q) { done(q.tracks.map(songRow(q.tracks, q.source))); }); }]
   };
   function drawList() {
-    var box = $('list'), rows = list.rows();
+    var box = $('list'), mine = list;
     text('list-title', list.title);
     box.innerHTML = ''; box.scrollTop = 0;
-    rows.forEach(function (r) { box.appendChild(row(r)); });
-    if (!rows.length) box.appendChild(el('empty', 'Der er ikke noget her endnu.'));
+    box.appendChild(el('empty', 'Henter…'));
+    list.load(function (rows) {
+      if (list !== mine) return;              // moved on while loading
+      box.innerHTML = '';
+      rows.forEach(function (r) { box.appendChild(row(r)); });
+      if (!rows.length) box.appendChild(el('empty', 'Der er ikke noget her endnu.'));
+      if (page === 'list') setFocus(box.querySelector('.current') || box.querySelector('.item') || $('list-back'));
+    });
   }
-  function openList(title, rows, under) {
-    var next = { title: title, rows: rows, under: under || 'Musik' };
+  function openList(title, load, under) {
     remember();
-    list = next; drawList(); open('list');
-    setFocus($('list').querySelector('.current') || $('list').querySelector('.item') || $('list-back'));
+    list = { title: title, load: load, under: under || 'Musik' };
+    open('list'); drawList();
   }
 
   // ---- search: the same page finds music and places ----
@@ -304,6 +312,13 @@ var App = (function () {
     go('map');
   }
 
+  // ---- Spotify login/logout ----
+  function spotifyTap() {
+    if (typeof Spotify === 'undefined' || !Spotify.configured()) return toast('Spotify er ikke sat op');
+    if (Spotify.connected()) ask('Log ud af Spotify?', 'Log ud', 'Behold', function () { Spotify.logout(); location.reload(); });
+    else Spotify.login();
+  }
+
   // ---- input ----
   // Fixed buttons carry data-do="name:argument"; rows made here carry a function.
   function activate(e) {
@@ -312,6 +327,7 @@ var App = (function () {
     else if (d[0] === 'go') go(d[1]);
     else if (d[0] === 'mapTile') { if (Nav.dest) go('map'); else destinations(); }
     else if (d[0] === 'music') Music[d[1]]();
+    else if (d[0] === 'spotify') spotifyTap();
     else if (d[0] === 'list') openList(LISTS[d[1]][0], LISTS[d[1]][1]);
     else if (d[0] === 'search') openSearch(d[1]);
     else if (d[0] === 'back') back();
@@ -448,9 +464,11 @@ var App = (function () {
       $('progress').firstChild.style.width = m.at / m.track.length * 100 + '%';
       playIcon('ctl-play', m.playing);
       active('ctl-shuffle', m.shuffle); active('ctl-like', m.track.liked);
+      if (typeof Spotify !== 'undefined') text('spotify-btn', Spotify.connected() ? 'Spotify ✓' : 'Spotify');
       drawRecent();
     }
-    if (coverShown !== m.track) { coverShown = m.track; Music.cover($('cover'), m.track); Music.cover($('home-cover'), m.track); }
+    var ck = m.track && (m.track.uri || m.track.id);
+    if (coverShown !== ck) { coverShown = ck; Music.cover($('cover'), m.track); Music.cover($('home-cover'), m.track); }
     if (page === 'car') {
       there = on && Weather.from('there', arrival, 5);
       text('car-where', there ? 'Vejret ved ' + Nav.dest.name + ', fra ankomst' : 'Vejret her');
@@ -527,19 +545,22 @@ var App = (function () {
   })();
   go('home');
   resume(Store.get('route', null));
+  if (typeof Spotify !== 'undefined') { Spotify.onmessage = toast; Spotify.init(function (ok) { if (ok) Music.playlists(function () {}); }); }
+  if (typeof Channel !== 'undefined') Channel.listen(receive);
 
   function resume(r) {
     if (r && Date.now() - r.time < RESUME_MS) ask('Fortsæt til ' + r.dest.name + '?', 'Fortsæt', 'Nej tak', function () { navigate(r.dest); }, true);
+  }
+  // A destination shared from a phone: { name, lat, lon }
+  function receive(place) {
+    if (Nav.status !== 'active') { navigate(place); return toast('Destination modtaget fra telefonen'); }
+    ask('Ny destination fra telefonen: ' + place.name, 'Skift rute', 'Behold rute', function () { navigate(place); });
   }
 
   return {
     input: input,
     page: function () { return page; },
     type: type,
-    // A destination shared from a phone: { name, lat, lon }
-    receive: function (place) {
-      if (Nav.status !== 'active') { navigate(place); return toast('Destination modtaget fra telefonen'); }
-      ask('Ny destination fra telefonen: ' + place.name, 'Skift rute', 'Behold rute', function () { navigate(place); });
-    }
+    receive: receive
   };
 })();

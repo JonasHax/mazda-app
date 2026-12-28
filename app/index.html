@@ -77,8 +77,9 @@
   <div id="music-nav">
     <div class="item" data-do="search:music">Søg</div>
     <div class="item" data-do="list:playlists">Playlister</div>
-    <div class="item" data-do="list:liked">Sange, du kan lide</div>
+    <div class="item" data-do="list:liked">Favoritter</div>
     <div class="item" data-do="list:queue">Kø</div>
+    <div class="item" data-do="spotify" id="spotify-btn">Spotify</div>
   </div>
   <div id="recent"></div>
 </div>
@@ -106,6 +107,7 @@
 <div id="ask"><p id="ask-text"></p><div class="item" id="ask-yes"></div><div class="item" id="ask-no"></div></div>
 <div id="toast"></div>
 </div><!-- stage -->
+<script src="config.js"></script>
 <script src="js/net.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/vehicle.js"></script>
@@ -113,6 +115,8 @@
 <script src="js/map.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/music.js"></script>
+<script src="js/spotify.js"></script>
+<script src="js/channel.js"></script>
 <script src="js/app.js"></script>
 <script>
 // Scale the fixed 800x480 screen to fill the device, keeping its shape (black bars if needed).

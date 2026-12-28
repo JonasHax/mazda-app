@@ -28,3 +28,11 @@ They are fine for trying this out. They are donated services, so check their usa
 - No live traffic, voice guidance or stored offline maps.
 - The phone panel stands in for a page that sends destinations from Android or iPhone. That page is not built.
 - Browser version, 800x480 resolution, internet access, drawing speed and local storage are untested in the car.
+
+## Spotify and the phone page
+
+- **Spotify** — the music page controls your real Spotify (now playing, play/pause/skip, your
+  playlists, liked songs, search) once you log in. Two small setup steps in SPOTIFY.md.
+- **Send from a phone** — open the `phone/` page on a phone to search an address and send it to
+  the car's screen. Works same-browser out of the box; across devices after the Firebase setup in
+  PHONE.md.

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Send til bilen</title>
+<link rel="stylesheet" href="phone.css">
+<meta name="theme-color" content="#17181a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Til bilen">
+</head>
+<body>
+<header>
+  <h1>Send til bilen</h1>
+  <p id="status">Søg efter en adresse og tryk på den for at sende den til bilens skærm.</p>
+</header>
+<form id="form">
+  <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Adresse eller sted">
+  <button type="submit">Søg</button>
+</form>
+<div id="results"></div>
+<section id="recent-wrap" hidden>
+  <h2>Sendt for nylig</h2>
+  <div id="recent"></div>
+</section>
+<footer id="foot"></footer>
+<script src="../app/config.js"></script>
+<script src="../app/js/channel.js"></script>
+<script src="phone.js"></script>
+</body>
+</html>
